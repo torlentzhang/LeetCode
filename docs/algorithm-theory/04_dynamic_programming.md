@@ -147,3 +147,88 @@ function minPathSum1D(grid: number[][]): number {
   return dp[n - 1]
 }
 ```
+
+---
+
+# 线性 DP（相邻互斥取数 / 打家劫舍）
+
+## 识别信号
+- 在数组上逐个做「选 / 不选」决策
+- 选了一个元素，它的**邻居**就受限（相邻互斥）
+- 目标是求「最大 / 最小总额」
+
+## 状态定义（最关键的一步）
+`f(i)` = 只考虑 `nums[0..i]` 这一段时能得到的最高金额。
+
+注意它是「**前 i+1 个元素整体最优**」，而不是「必须偷第 i 间」。这个区别决定了转移方程写不写得对。
+
+## 状态转移
+第 `i` 个元素只有两种命运：
+
+| 决策 | 前面能用到哪段 | 收益 |
+| --- | --- | --- |
+| 选它 | 只能用到 `i-2` | `f(i-2) + nums[i]` |
+| 不选它 | 前 `i` 个整体最优 | `f(i-1)` |
+
+```
+f(i) = max(f(i-1), f(i-2) + nums[i])
+```
+
+## 初始化
+1. `f(0) = nums[0]`
+2. `f(1) = max(nums[0], nums[1])`
+3. 空数组直接返回 `0`
+
+## 模板代码
+```typescript
+function rob(nums: number[]): number {
+  if (nums.length === 0) return 0
+  if (nums.length === 1) return nums[0]
+
+  const f = new Array<number>(nums.length)
+  f[0] = nums[0]
+  f[1] = Math.max(nums[0], nums[1])
+
+  for (let i = 2; i < nums.length; i++) {
+    f[i] = Math.max(f[i - 1], f[i - 2] + nums[i])
+  }
+  return f[nums.length - 1]
+}
+```
+
+空间优化：只依赖前两个状态，两个变量即可（`prev2 = 0, prev1 = 0` 的初始化天然覆盖空数组）：
+
+```typescript
+function rob1D(nums: number[]): number {
+  let prev2 = 0 // f(i-2)
+  let prev1 = 0 // f(i-1)
+  for (const n of nums) {
+    const curr = Math.max(prev1, prev2 + n)
+    prev2 = prev1
+    prev1 = curr
+  }
+  return prev1
+}
+```
+
+## 示例（LeetCode 198，nums = [2,7,9,3,1]）
+
+| i | nums[i] | 不选：f(i-1) | 选：f(i-2)+nums[i] | f(i) |
+| --- | --- | --- | --- | --- |
+| 0 | 2 | — | — | 2 |
+| 1 | 7 | 2 | — | 7 |
+| 2 | 9 | 7 | 2+9=11 | 11 |
+| 3 | 3 | 11 | 7+3=10 | 11 |
+| 4 | 1 | 11 | 11+1=12 | 12 |
+
+## 常见错误
+| 错误 | 后果 |
+| --- | --- |
+| 把 `f(i)` 理解成「必须偷第 i 间」 | 只写 `f(i-2)+nums[i]`，丢掉「不选」分支 |
+| 第二项写成 `nums[i] + nums[i-2]` | 只加了单间金额，而不是前缀最优 |
+| 用贪心「相邻两间取较大」 | `[1,3,1,3,100]` 会答 6，正确是 102 |
+| 漏掉空数组 / 单元素 | `nums[0]` 越界或返回 `undefined` |
+
+## 变体
+- **213 环形打家劫舍**：首尾相邻，拆成「不含首」和「不含尾」两次线性 DP，取较大值
+- **337 二叉树打家劫舍**：树形 DP，每个节点返回「偷它 / 不偷它」两个值```
