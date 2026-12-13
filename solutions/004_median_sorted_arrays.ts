@@ -28,7 +28,3 @@ export function findMedianSortedArrays(nums1: number[], nums2: number[]): number
   }
   throw new Error('unreachable')
 }
-
-const nums1 = [3, 5]
-const nums2 = [1, 2, 4, 6, 8] // 合并后: [1,2,3,4,5,6,8]，中位数应为 4
-console.log(findMedianSortedArrays(nums1, nums2))
