@@ -18,20 +18,19 @@
 // nums 中的所有元素互不相同
 
 export function subsets(nums: number[]): number[][] {
-  const result: number[][] = []
   // 在这里写你的实现
-  function getCurSubset(i:number, box:number[]){
-    if(i === nums.length) {
+
+  const result: number[][] = []
+  function getCurSubset(i: number, box: number[]) {
+    if (i === nums.length) {
       result.push([...box])
       return
     }
     box.push(nums[i])
-    getCurSubset(i+1,box)
+    getCurSubset(i + 1, box)
     box.pop()
-    getCurSubset(i+1,box)
-
+    getCurSubset(i + 1, box)
+  }
+  getCurSubset(0, [])
+  return result
 }
-getCurSubset(0,[])
-return result
-}
-
